@@ -1,0 +1,83 @@
+@model IEnumerable<PrimeVideoWeb.Models.Content>
+@{
+    ViewData["Title"] = "Catálogo";
+    var tipos = (List<string>)ViewBag.Tipos;
+    int pagina = (int)ViewBag.Pagina;
+    int totalPaginas = (int)ViewBag.TotalPaginas;
+    int desde = Math.Max(1, pagina - 2);
+    int hasta = Math.Min(totalPaginas, pagina + 2);
+}
+
+<h2>Catálogo PrimeVideo</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar por título..." />
+    </div>
+    <div class="col-md-3">
+        <select name="tipo" class="form-select">
+            <option value="">Todos los tipos</option>
+            @foreach (var t in tipos)
+            {
+                <option value="@t" selected="@(t == (string?)ViewBag.Tipo)">@t</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+<p class="text-muted">Resultados: @ViewBag.Total | Página @pagina de @totalPaginas</p>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr><th>Título</th><th>Tipo</th><th>Año</th><th>Clasificación</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Title</td>
+                <td>@(c.ContentType == "MOVIE" ? "Película" : c.ContentType == "TV_SHOW" ? "Serie" : "Otro")</td>
+                <td>@(c.ReleaseYear?.ToString() ?? "-")</td>
+                <td>@(c.Rating ?? "-")</td>
+                <td><a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-info">Detalles</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (totalPaginas > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(pagina == 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-pagina="1"
+                   asp-route-buscar="@ViewBag.Buscar" asp-route-tipo="@ViewBag.Tipo">Primera</a>
+            </li>
+            <li class="page-item @(pagina == 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-pagina="@(pagina - 1)"
+                   asp-route-buscar="@ViewBag.Buscar" asp-route-tipo="@ViewBag.Tipo">Anterior</a>
+            </li>
+
+            @for (int p = desde; p <= hasta; p++)
+            {
+                <li class="page-item @(p == pagina ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-pagina="@p"
+                       asp-route-buscar="@ViewBag.Buscar" asp-route-tipo="@ViewBag.Tipo">@p</a>
+                </li>
+            }
+
+            <li class="page-item @(pagina == totalPaginas ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-pagina="@(pagina + 1)"
+                   asp-route-buscar="@ViewBag.Buscar" asp-route-tipo="@ViewBag.Tipo">Siguiente</a>
+            </li>
+            <li class="page-item @(pagina == totalPaginas ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-pagina="@totalPaginas"
+                   asp-route-buscar="@ViewBag.Buscar" asp-route-tipo="@ViewBag.Tipo">Última</a>
+            </li>
+        </ul>
+    </nav>
+}

@@ -1,0 +1,32 @@
+@model PrimeVideoWeb.Models.ReportesViewModel
+@{ ViewData["Title"] = "Reportes"; }
+
+<h2>Reportes del catálogo</h2>
+
+<h4 class="mt-4">Reporte A. Distribución del catálogo</h4>
+<table class="table table-bordered w-50">
+    <thead><tr><th>Tipo de contenido</th><th>Cantidad</th><th>%</th></tr></thead>
+    <tbody>
+        @foreach (var r in Model.Distribucion)
+        {
+            <tr>
+                <td>@(r.Tipo == "MOVIE" ? "Películas" : r.Tipo == "TV_SHOW" ? "Series" : r.Tipo)</td>
+                <td>@r.Cantidad</td>
+                <td>@((r.Cantidad * 100.0 / Model.Total).ToString("0.0"))%</td>
+            </tr>
+        }
+        <tr class="fw-bold"><td>Total</td><td>@Model.Total</td><td>100%</td></tr>
+    </tbody>
+</table>
+
+<h4 class="mt-4">Reporte B. Cinco años con mayor cantidad de contenido</h4>
+<table class="table table-bordered w-50">
+    <thead><tr><th>#</th><th>Año</th><th>Total</th><th>Películas</th><th>Series</th></tr></thead>
+    <tbody>
+        @{ int i = 1; }
+        @foreach (var r in Model.TopAnios)
+        {
+            <tr><td>@(i++)</td><td>@r.Anio</td><td>@r.Cantidad</td><td>@r.Peliculas</td><td>@r.Series</td></tr>
+        }
+    </tbody>
+</table>

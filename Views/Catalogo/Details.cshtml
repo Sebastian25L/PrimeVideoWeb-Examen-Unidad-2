@@ -1,0 +1,23 @@
+@model PrimeVideoWeb.Models.Content
+@{
+    ViewData["Title"] = Model.Title;
+    var directores = Model.ContentPeople.Where(p => p.Role == "DIRECTOR").Select(p => p.Person.Name);
+    var reparto = Model.ContentPeople.Where(p => p.Role == "CAST").OrderBy(p => p.CreditOrder).Select(p => p.Person.Name);
+}
+
+<h2>@Model.Title</h2>
+@if (TempData["Mensaje"] != null) { <div class="alert alert-success">@TempData["Mensaje"]</div> }
+
+<dl class="row">
+    <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9">@Model.ContentType</dd>
+    <dt class="col-sm-3">Año</dt><dd class="col-sm-9">@(Model.ReleaseYear?.ToString() ?? "-")</dd>
+    <dt class="col-sm-3">Clasificación</dt><dd class="col-sm-9">@(Model.Rating ?? "-")</dd>
+    <dt class="col-sm-3">Duración</dt><dd class="col-sm-9">@(Model.DurationText ?? "-")</dd>
+    <dt class="col-sm-3">Géneros</dt><dd class="col-sm-9">@string.Join(", ", Model.Genres.Select(g => g.Name))</dd>
+    <dt class="col-sm-3">Países</dt><dd class="col-sm-9">@string.Join(", ", Model.Countries.Select(c => c.Name))</dd>
+    <dt class="col-sm-3">Director(es)</dt><dd class="col-sm-9">@string.Join(", ", directores)</dd>
+    <dt class="col-sm-3">Reparto</dt><dd class="col-sm-9">@string.Join(", ", reparto)</dd>
+    <dt class="col-sm-3">Descripción</dt><dd class="col-sm-9">@Model.Description</dd>
+</dl>
+
+<a asp-action="Index" class="btn btn-secondary">Volver</a>

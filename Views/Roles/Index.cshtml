@@ -1,0 +1,29 @@
+@model List<PrimeVideoWeb.Models.UsuarioRolesViewModel>
+@{ ViewData["Title"] = "Roles"; }
+
+<h2>Administración de roles</h2>
+@if (TempData["Mensaje"] != null) { <div class="alert alert-success">@TempData["Mensaje"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+<table class="table table-striped">
+    <thead><tr><th>Usuario</th><th>Rol actual</th><th>Asignar</th></tr></thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Email</td>
+            <td>@(u.Roles.Any() ? string.Join(", ", u.Roles) : "Sin rol")</td>
+            <td>
+                <form asp-action="Asignar" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="userId" value="@u.Id" />
+                    <select name="rol" class="form-select form-select-sm w-auto">
+                        <option>Consulta</option>
+                        <option>Administrador</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary">Guardar</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
